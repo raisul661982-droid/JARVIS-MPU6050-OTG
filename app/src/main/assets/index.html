@@ -8,7 +8,7 @@
 <style>
 * { box-sizing: border-box; }
 body {
-    margin: 0; min-height: 100vh; overflow: hidden;
+    margin: 0; min-height: 100vh; overflow-x: hidden; overflow-y: auto;
     background: radial-gradient(circle at center, #12304c, #071426 75%);
     color: #fff; font-family: Arial, sans-serif;
 }
@@ -22,6 +22,18 @@ body {
     text-shadow: 0 0 15px #00cfff;
 }
 .header p { color: #82b9d5; font-size: 11px; letter-spacing: 3px; }
+.device-indicators { display:flex; justify-content:center; align-items:center; gap:22px; margin:9px 0 2px; }
+.indicator { display:flex; align-items:center; gap:7px; color:#b8eaff; font-size:11px; }
+.battery-icon { width:29px; height:14px; border:1.5px solid #7bdfff; border-radius:3px; padding:2px; position:relative; }
+.battery-icon:after { content:""; position:absolute; right:-4px; top:3px; width:3px; height:6px; background:#7bdfff; border-radius:0 2px 2px 0; }
+.battery-fill { height:100%; width:50%; background:#38e6a5; border-radius:1px; }
+.wifi-bars { height:17px; display:flex; align-items:flex-end; gap:2px; }
+.wifi-bars i { display:block; width:4px; background:#536779; border-radius:2px 2px 0 0; }
+.wifi-bars i:nth-child(1){height:5px}.wifi-bars i:nth-child(2){height:9px}.wifi-bars i:nth-child(3){height:13px}.wifi-bars i:nth-child(4){height:17px}
+.wifi-bars.on i { background:#38e6a5; }
+.volume-control { width:94%; max-width:390px; padding:9px 12px; border:1px solid #176b91; border-radius:12px; background:rgba(0,20,38,.82); }
+.volume-line { display:flex; align-items:center; gap:10px; color:#bcefff; font-size:12px; }
+.volume-line input { flex:1; accent-color:#38d9ff; min-width:0; }
 .scene {
     width: 100%; height: 340px; display: flex;
     justify-content: center; align-items: center; perspective: 900px;
@@ -123,6 +135,16 @@ body {
     <div class="header">
         <h1>JARVIS</h1>
         <p>MPU6050 MOTION SYSTEM</p>
+        <div class="device-indicators">
+            <div class="indicator">
+                <div class="battery-icon"><div class="battery-fill" id="batteryFill"></div></div>
+                <span id="batteryText">--%</span>
+            </div>
+            <div class="indicator">
+                <div class="wifi-bars" id="wifiBars"><i></i><i></i><i></i><i></i></div>
+                <span id="wifiText">Wi-Fi OFF</span>
+            </div>
+        </div>
     </div>
 
     <div class="scene">
@@ -138,6 +160,15 @@ body {
             </div>
             <div class="neck"></div>
             <div class="body"><div class="core"></div></div>
+        </div>
+    </div>
+
+    <div class="volume-control">
+        <div class="volume-line">
+            <span>🔈</span>
+            <input id="volumeSlider" type="range" min="0" max="100" value="50" oninput="changeVolume(this.value)">
+            <span>🔊</span>
+            <strong id="volumeText">50%</strong>
         </div>
     </div>
 
@@ -170,6 +201,28 @@ body {
 </div>
 
 <script>
+function changeVolume(value) {
+    document.getElementById("volumeText").textContent = value + "%";
+    if (window.JarvisPhone) window.JarvisPhone.setVolume(parseInt(value, 10));
+}
+function refreshPhoneIndicators() {
+    if (!window.JarvisPhone) return;
+    const battery = window.JarvisPhone.getBatteryPercent();
+    if (battery >= 0) {
+        document.getElementById("batteryText").textContent = battery + "%";
+        document.getElementById("batteryFill").style.width = battery + "%";
+        document.getElementById("batteryFill").style.background = battery <= 20 ? "#ff626e" : "#38e6a5";
+    }
+    const wifi = window.JarvisPhone.getWifiState() === "ON";
+    document.getElementById("wifiBars").classList.toggle("on", wifi);
+    document.getElementById("wifiText").textContent = wifi ? "Wi-Fi ON" : "Wi-Fi OFF";
+    const slider = document.getElementById("volumeSlider");
+    if (document.activeElement !== slider) {
+        const volume = window.JarvisPhone.getVolumePercent();
+        slider.value = volume;
+        document.getElementById("volumeText").textContent = volume + "%";
+    }
+}
 function activateOption(groupId, selected) {
     document.querySelectorAll("#" + groupId + " button").forEach(b => b.classList.remove("active"));
     selected.classList.add("active");
@@ -186,6 +239,8 @@ function setMouth(style, button) {
     if (style !== "normal") mouth.classList.add("mouth-" + style);
     activateOption("mouthOptions", button);
 }
+refreshPhoneIndicators();
+setInterval(refreshPhoneIndicators, 2000);
 let smoothX = 0, smoothY = 0, hasTilt = false;
 window.setRobotTilt = function(x, y) {
     const robot = document.getElementById("robot");
