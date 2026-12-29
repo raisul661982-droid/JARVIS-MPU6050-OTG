@@ -1,6 +1,10 @@
 package com.jarvis.mpu6050test
 
 import android.app.Activity
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.webkit.JavascriptInterface
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -110,6 +114,7 @@ class MainActivity : Activity() {
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = false
+            addJavascriptInterface(PhoneControls(), "JarvisPhone")
             webViewClient = WebViewClient()
             loadUrl("file:///android_asset/index.html")
         }
@@ -131,6 +136,41 @@ class MainActivity : Activity() {
             registerReceiver(usbReceiver, filter)
         }
         updateButtons()
+    }
+
+
+    inner class PhoneControls {
+        @JavascriptInterface
+        fun setVolume(percent: Int) {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val target = (percent.coerceIn(0, 100) * max / 100.0).toInt()
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        }
+
+        @JavascriptInterface
+        fun getVolumePercent(): Int {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+            return audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max
+        }
+
+        @JavascriptInterface
+        fun getBatteryPercent(): Int {
+            val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = battery?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = battery?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+            return if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else -1
+        }
+
+        @JavascriptInterface
+        fun getWifiState(): String {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork ?: return "OFF"
+            val caps = cm.getNetworkCapabilities(network) ?: return "OFF"
+            return if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) "ON" else "OFF"
+        }
     }
 
     private fun findUsbDevice() {
