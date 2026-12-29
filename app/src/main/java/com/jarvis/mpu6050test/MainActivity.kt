@@ -33,6 +33,10 @@ class MainActivity : Activity() {
     }
     private lateinit var usbManager: UsbManager
     private lateinit var usbStatus: TextView
+    private lateinit var permissionStatus: TextView
+    private lateinit var serialStatus: TextView
+    private lateinit var espStatus: TextView
+    private lateinit var sensorStatus: TextView
     private lateinit var web: WebView
     private lateinit var testButton: Button
     private lateinit var stopButton: Button
@@ -61,7 +65,10 @@ class MainActivity : Activity() {
                         setSerial("CLOSED")
                     }
                 }
-                UsbManager.ACTION_USB_DEVICE_ATTACHED -> setUsb("DETECTED")
+                UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
+                    setUsb("DETECTED")
+                    checkUsb() // Automatically request permission and reconnect after OTG attach.
+                }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     stopReading()
                     closePort()
@@ -96,6 +103,15 @@ class MainActivity : Activity() {
             setTextColor(0xFF38D9FF.toInt())
             setPadding(5, 2, 5, 3)
         }
+        fun statusView() = TextView(this).apply {
+            textSize = 11f
+            setTextColor(0xFFEAF8FF.toInt())
+            setPadding(5, 1, 5, 1)
+        }
+        permissionStatus = statusView()
+        serialStatus = statusView()
+        espStatus = statusView()
+        sensorStatus = statusView()
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
@@ -128,6 +144,10 @@ class MainActivity : Activity() {
             loadUrl("file:///android_asset/index.html")
         }
         root.addView(usbStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(permissionStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(serialStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(espStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(sensorStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
@@ -329,10 +349,10 @@ class MainActivity : Activity() {
     }
 
     private fun setUsb(value: String) = setLine(usbStatus, "USB DEVICE", value)
-    private fun setPermission(value: String) { }
-    private fun setSerial(value: String) { }
-    private fun setEsp(value: String) { }
-    private fun setSensor(value: String) { }
+    private fun setPermission(value: String) = setLine(permissionStatus, "USB PERMISSION", value)
+    private fun setSerial(value: String) = setLine(serialStatus, "SERIAL", value)
+    private fun setEsp(value: String) = setLine(espStatus, "ESP32", value)
+    private fun setSensor(value: String) = setLine(sensorStatus, "MPU6050", value)
 
     private fun setLine(view: TextView, label: String, value: String) {
         runOnUiThread { view.text = label + ": " + value }
