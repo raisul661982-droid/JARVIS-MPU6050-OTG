@@ -16,9 +16,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import com.hoho.android.usbserial.driver.CdcAcmSerialDriver
 import com.hoho.android.usbserial.driver.ProbeTable
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -82,9 +80,16 @@ class MainActivity : Activity() {
         window.statusBarColor = 0xFF071426.toInt()
         window.navigationBarColor = 0xFF000000.toInt()
 
+        // Android 15 edge-to-edge: reserve the real system-bar heights
+        // before laying out the USB label and compact control row.
+        val statusBarId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val navigationBarId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        val statusBarHeight = if (statusBarId > 0) resources.getDimensionPixelSize(statusBarId) else (24 * resources.displayMetrics.density).toInt()
+        val navigationBarHeight = if (navigationBarId > 0) resources.getDimensionPixelSize(navigationBarId) else (24 * resources.displayMetrics.density).toInt()
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(5, 3, 5, 2)
+            setPadding(5, statusBarHeight + (8 * resources.displayMetrics.density).toInt(), 5, navigationBarHeight + (2 * resources.displayMetrics.density).toInt())
             setBackgroundColor(0xFF071426.toInt())
         }
         usbStatus = TextView(this).apply {
@@ -123,11 +128,6 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             webViewClient = WebViewClient()
             loadUrl("file:///android_asset/index.html")
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(5, bars.top + 6, 5, bars.bottom + 2)
-            insets
         }
         root.addView(usbStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
