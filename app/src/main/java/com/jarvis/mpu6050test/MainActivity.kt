@@ -30,10 +30,6 @@ class MainActivity : Activity() {
     }
     private lateinit var usbManager: UsbManager
     private lateinit var usbStatus: TextView
-    private lateinit var permissionStatus: TextView
-    private lateinit var serialStatus: TextView
-    private lateinit var espStatus: TextView
-    private lateinit var sensorStatus: TextView
     private lateinit var web: WebView
     private lateinit var testButton: Button
     private lateinit var stopButton: Button
@@ -79,69 +75,54 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14, 14, 14, 8)
+            setPadding(5, 3, 5, 2)
             setBackgroundColor(0xFF071426.toInt())
         }
-        val title = TextView(this).apply {
-            text = "JARVIS • USB / MPU6050 MODULE TEST"
-            textSize = 18f
+        usbStatus = TextView(this).apply {
+            text = "USB DEVICE: CHECKING"
+            textSize = 11f
             setTextColor(0xFF38D9FF.toInt())
-            setPadding(4, 10, 4, 14)
+            setPadding(5, 2, 5, 3)
         }
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(10, 10, 10, 10)
-            setBackgroundColor(0xFF10283D.toInt())
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
         }
-        fun line(label: String) = TextView(this).apply {
-            text = label + ": NOT CHECKED"
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(4, 7, 4, 7)
+        fun smallButton(label: String, action: () -> Unit) = Button(this).apply {
+            text = label
+            textSize = 10f
+            isAllCaps = false
+            minHeight = 34
+            minimumHeight = 34
+            setPadding(2, 0, 2, 0)
+            setOnClickListener { action() }
         }
-        usbStatus = line("USB DEVICE")
-        permissionStatus = line("USB PERMISSION")
-        serialStatus = line("SERIAL PORT")
-        espStatus = line("ESP32-C3")
-        sensorStatus = line("MPU6050 DATA")
-        listOf(usbStatus, permissionStatus, serialStatus, espStatus, sensorStatus).forEach { panel.addView(it) }
+        val checkButton = smallButton("USB CHECK") { checkUsb() }
+        testButton = smallButton("TEST MPU6050") { startReading() }.apply {
+            isEnabled = false
+        }
+        stopButton = smallButton("STOP TEST") {
+            stopReading()
+            setSensor(if (sensorSeen) "DATA RECEIVED (STOPPED)" else "STOPPED • NO DATA")
+        }.apply {
+            isEnabled = false
+        }
+        buttons.addView(checkButton, LinearLayout.LayoutParams(0, 36, 1f))
+        buttons.addView(testButton, LinearLayout.LayoutParams(0, 36, 1f))
+        buttons.addView(stopButton, LinearLayout.LayoutParams(0, 36, 1f))
 
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val checkButton = Button(this).apply {
-            text = "USB CHECK"
-            isAllCaps = false
-            setOnClickListener { checkUsb() }
-        }
-        testButton = Button(this).apply {
-            text = "TEST MPU6050"
-            isAllCaps = false
-            isEnabled = false
-            setOnClickListener { startReading() }
-        }
-        stopButton = Button(this).apply {
-            text = "STOP TEST"
-            isAllCaps = false
-            isEnabled = false
-            setOnClickListener {
-                stopReading()
-                setSensor(if (sensorSeen) "DATA RECEIVED (STOPPED)" else "STOPPED • NO DATA")
-            }
-        }
-        buttons.addView(checkButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(testButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(stopButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             webViewClient = WebViewClient()
             loadUrl("file:///android_asset/index.html")
         }
-        root.addView(title)
-        root.addView(panel)
-        root.addView(buttons)
+        root.addView(usbStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+
         val filter = IntentFilter().apply {
             addAction(ACTION_USB_PERMISSION)
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
@@ -325,10 +306,10 @@ class MainActivity : Activity() {
     }
 
     private fun setUsb(value: String) = setLine(usbStatus, "USB DEVICE", value)
-    private fun setPermission(value: String) = setLine(permissionStatus, "USB PERMISSION", value)
-    private fun setSerial(value: String) = setLine(serialStatus, "SERIAL PORT", value)
-    private fun setEsp(value: String) = setLine(espStatus, "ESP32-C3", value)
-    private fun setSensor(value: String) = setLine(sensorStatus, "MPU6050 DATA", value)
+    private fun setPermission(value: String) { }
+    private fun setSerial(value: String) { }
+    private fun setEsp(value: String) { }
+    private fun setSensor(value: String) { }
 
     private fun setLine(view: TextView, label: String, value: String) {
         runOnUiThread { view.text = label + ": " + value }
