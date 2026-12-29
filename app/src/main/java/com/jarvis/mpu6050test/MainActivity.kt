@@ -118,6 +118,10 @@ class MainActivity : Activity() {
             webViewClient = WebViewClient()
             loadUrl("file:///android_asset/index.html")
         }
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(5, insets.systemWindowInsetTop + 3, 5, 2)
+            insets
+        }
         root.addView(usbStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
