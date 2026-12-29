@@ -48,7 +48,13 @@ body {
     width: 39px; height: 25px; border-radius: 50%;
     background: #20dfff; box-shadow: 0 0 15px #00cfff;
     animation: blink 4s infinite;
+    transition: height 180ms ease, transform 180ms ease, border-radius 180ms ease;
 }
+.face.eye-happy .eye { height: 17px; transform: translateY(-3px) scaleX(1.08); border-radius: 50% 50% 35% 35%; }
+.face.eye-sleepy .eye { height: 5px; transform: translateY(5px); }
+.face.eye-angry .eye:first-child { transform: rotate(14deg) scaleY(.75); }
+.face.eye-angry .eye:last-child { transform: rotate(-14deg) scaleY(.75); }
+.face.eye-surprised .eye { width: 29px; height: 34px; border-radius: 50%; }
 @keyframes blink {
     0%, 44%, 48%, 100% { transform: scaleY(1); }
     46% { transform: scaleY(0.08); }
@@ -63,6 +69,24 @@ body {
 .mouth {
     position: absolute; width: 55px; height: 5px; left: 67px; bottom: 15px;
     border-radius: 10px; background: #35dfff; box-shadow: 0 0 10px #00cfff;
+    transition: all 180ms ease;
+}
+.mouth.mouth-smile { height: 13px; width: 48px; left: 70px; border-radius: 5px 5px 28px 28px; }
+.mouth.mouth-sad { height: 12px; width: 48px; left: 70px; border-radius: 28px 28px 5px 5px; }
+.mouth.mouth-surprised { width: 17px; height: 19px; left: 85px; border-radius: 50%; }
+.controls {
+    width: 94%; max-width: 390px; padding: 10px 12px;
+    border: 1px solid #176b91; border-radius: 13px;
+    background: rgba(0, 20, 38, .82);
+}
+.control-title { color: #38d9ff; font-size: 11px; letter-spacing: 2px; margin: 4px 0 7px; }
+.option-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.option-row button {
+    flex: 1 1 auto; min-width: 62px; border: 1px solid #287da0;
+    border-radius: 8px; padding: 7px 8px; color: #bcefff;
+    background: #0c2940; font-size: 11px;
+}
+.option-row button.active { color: #061725; background: #38d9ff; border-color: #8beaff; font-weight: bold;
 }
 .neck {
     position: absolute; top: 173px; left: 85px; width: 50px; height: 25px;
@@ -124,25 +148,60 @@ body {
         <p id="tiltY">Y Axis: 0.0°</p>
     </div>
 
+    <div class="controls">
+        <div class="control-title">EYE STYLE</div>
+        <div class="option-row" id="eyeOptions">
+            <button class="active" onclick="setEyes('normal', this)">Normal</button>
+            <button onclick="setEyes('happy', this)">Happy</button>
+            <button onclick="setEyes('sleepy', this)">Sleepy</button>
+            <button onclick="setEyes('angry', this)">Angry</button>
+            <button onclick="setEyes('surprised', this)">Surprise</button>
+        </div>
+        <div class="control-title">MOUTH STYLE</div>
+        <div class="option-row" id="mouthOptions">
+            <button class="active" onclick="setMouth('normal', this)">Normal</button>
+            <button onclick="setMouth('smile', this)">Smile</button>
+            <button onclick="setMouth('sad', this)">Sad</button>
+            <button onclick="setMouth('surprised', this)">Surprise</button>
+        </div>
+    </div>
+
     <div class="footer">JARVIS • ROBOTIC SYSTEM</div>
 </div>
 
 <script>
+function activateOption(groupId, selected) {
+    document.querySelectorAll("#" + groupId + " button").forEach(b => b.classList.remove("active"));
+    selected.classList.add("active");
+}
+function setEyes(style, button) {
+    const face = document.querySelector(".face");
+    face.classList.remove("eye-happy", "eye-sleepy", "eye-angry", "eye-surprised");
+    if (style !== "normal") face.classList.add("eye-" + style);
+    activateOption("eyeOptions", button);
+}
+function setMouth(style, button) {
+    const mouth = document.querySelector(".mouth");
+    mouth.classList.remove("mouth-smile", "mouth-sad", "mouth-surprised");
+    if (style !== "normal") mouth.classList.add("mouth-" + style);
+    activateOption("mouthOptions", button);
+}
+let smoothX = 0, smoothY = 0, hasTilt = false;
 window.setRobotTilt = function(x, y) {
     const robot = document.getElementById("robot");
-
-    document.getElementById("tiltX").textContent =
-        "X Axis: " + Number(x).toFixed(1) + "°";
-    document.getElementById("tiltY").textContent =
-        "Y Axis: " + Number(y).toFixed(1) + "°";
-    document.getElementById("connection").textContent =
-        "ESP32-C3 CONNECTED";
-
-    const rotateX = Math.max(-45, Math.min(45, Number(y)));
-    const rotateY = Math.max(-45, Math.min(45, Number(x)));
-
-    robot.style.transform =
-        "rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg)";
+    x = Number(x); y = Number(y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (!hasTilt) { smoothX = x; smoothY = y; hasTilt = true; }
+    smoothX += (x - smoothX) * 0.22;
+    smoothY += (y - smoothY) * 0.22;
+    if (Math.abs(smoothX) < 0.35) smoothX = 0;
+    if (Math.abs(smoothY) < 0.35) smoothY = 0;
+    document.getElementById("tiltX").textContent = "X Axis: " + x.toFixed(1) + "°";
+    document.getElementById("tiltY").textContent = "Y Axis: " + y.toFixed(1) + "°";
+    document.getElementById("connection").textContent = "ESP32-C3 CONNECTED";
+    const rotateX = Math.max(-45, Math.min(45, smoothY));
+    const rotateY = Math.max(-45, Math.min(45, smoothX));
+    robot.style.transform = "rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg)";
 };
 </script>
 </body>
