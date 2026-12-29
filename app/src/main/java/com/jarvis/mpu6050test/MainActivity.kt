@@ -91,7 +91,8 @@ class MainActivity : Activity() {
         window.statusBarColor = 0xFF071426.toInt()
         window.navigationBarColor = 0xFF000000.toInt()
 
-        val sidePadding = (5 * resources.displayMetrics.density).toInt()
+        fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
+        val sidePadding = dp(5)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(sidePadding, 0, sidePadding, 0)
@@ -119,9 +120,9 @@ class MainActivity : Activity() {
             text = label
             textSize = 10f
             isAllCaps = false
-            minHeight = 34
-            minimumHeight = 34
-            setPadding(2, 0, 2, 0)
+            minHeight = dp(48)
+            minimumHeight = dp(48)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             setOnClickListener { action() }
         }
         val checkButton = smallButton("USB CHECK") { checkUsb() }
@@ -134,9 +135,12 @@ class MainActivity : Activity() {
         }.apply {
             isEnabled = false
         }
-        buttons.addView(checkButton, LinearLayout.LayoutParams(0, 36, 1f))
-        buttons.addView(testButton, LinearLayout.LayoutParams(0, 36, 1f))
-        buttons.addView(stopButton, LinearLayout.LayoutParams(0, 36, 1f))
+        fun buttonParams() = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+            setMargins(dp(3), dp(2), dp(3), dp(2))
+        }
+        buttons.addView(checkButton, buttonParams())
+        buttons.addView(testButton, buttonParams())
+        buttons.addView(stopButton, buttonParams())
 
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -148,7 +152,7 @@ class MainActivity : Activity() {
         root.addView(serialStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(espStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(sensorStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
+        root.addView(buttons, LinearLayout.LayoutParams(-1, dp(52)))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
 
