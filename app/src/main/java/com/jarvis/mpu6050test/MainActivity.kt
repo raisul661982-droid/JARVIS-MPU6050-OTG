@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     @Volatile private var port: UsbSerialPort? = null
     @Volatile private var connected = false
     private val reading = AtomicBoolean(false)
+    private val opening = AtomicBoolean(false)
     @Volatile private var espReady = false
     @Volatile private var sensorSeen = false
 
@@ -196,27 +197,60 @@ class MainActivity : Activity() {
         }
     }
 
+    // Open USB serial away from the UI thread so a slow or failing USB
+    // device cannot freeze or terminate the screen.
     private fun openDevice(device: UsbDevice) {
-        try {
-            val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager) + prober().findAllDrivers(usbManager)
-            val driver = drivers.firstOrNull { it.device.deviceId == device.deviceId }
-                ?: throw IllegalStateException("Serial driver not found")
-            val connection = usbManager.openDevice(device) ?: throw IllegalStateException("USB open failed")
-            val serial = driver.ports.firstOrNull() ?: throw IllegalStateException("No serial port")
-            serial.open(connection)
-            serial.setParameters(BAUD_RATE, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
-            port = serial
-            connected = true
-            espReady = false
-            sensorSeen = false
-            setSerial("OPEN • 115200 BAUD")
-            setEsp("WAITING FOR ESP32 MESSAGE")
-            setSensor("NOT TESTED • PRESS TEST")
-            updateButtons()
-        } catch (e: Exception) {
-            connected = false
-            setSerial("ERROR • " + (e.message ?: "open failed"))
-            updateButtons()
+        if (!opening.compareAndSet(false, true)) return
+        setSerial("OPENING USB SERIAL…")
+        thread(name = "JARVIS-USB-Open") {
+            var openedPort: UsbSerialPort? = null
+            try {
+                if (!usbManager.hasPermission(device)) {
+                    throw SecurityException("USB permission is no longer granted")
+                }
+
+                val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager) +
+                    prober().findAllDrivers(usbManager)
+                val driver = drivers.firstOrNull { it.device.deviceId == device.deviceId }
+                    ?: throw IllegalStateException("Serial driver not found")
+
+                val connection = usbManager.openDevice(device)
+                    ?: throw IllegalStateException("USB open failed")
+
+                try {
+                    val serial = driver.ports.firstOrNull()
+                        ?: throw IllegalStateException("No serial port")
+                    openedPort = serial
+                    serial.open(connection)
+                    serial.setParameters(
+                        BAUD_RATE, 8,
+                        UsbSerialPort.STOPBITS_1,
+                        UsbSerialPort.PARITY_NONE
+                    )
+
+                    port = serial
+                    connected = true
+                    espReady = false
+                    sensorSeen = false
+                    setSerial("OPEN • 115200 BAUD")
+                    setEsp("WAITING FOR ESP32 MESSAGE")
+                    setSensor("NOT TESTED • PRESS TEST")
+                } catch (t: Throwable) {
+                    try { openedPort?.close() } catch (_: Throwable) {}
+                    try { connection.close() } catch (_: Throwable) {}
+                    throw t
+                }
+            } catch (t: Throwable) {
+                connected = false
+                port = null
+                val reason = t.message?.take(100) ?: t.javaClass.simpleName
+                setSerial("ERROR • $reason")
+                setEsp("NOT CONFIRMED")
+                setSensor("NOT TESTED")
+            } finally {
+                opening.set(false)
+                updateButtons()
+            }
         }
     }
 
