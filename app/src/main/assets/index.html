@@ -1,117 +1,167 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS 3D Holographic AI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JARVIS True 3D AI</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 35%,#102f4b 0%,#061321 58%,#02070e 100%);color:#dffaff;font-family:Arial,sans-serif}
-main{height:100%;max-width:520px;margin:auto;padding:3px;display:flex;flex-direction:column}
-.stage{flex:1;min-height:260px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #1a7398;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#123b58 0%,#071d31 52%,#030d18 100%);perspective:1000px;isolation:isolate;box-shadow:inset 0 0 45px #0009,0 8px 30px #0008}
-.stage:before{content:"";position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#13cfff22 0%,#13cfff0b 42%,transparent 70%);filter:blur(8px);z-index:-1}
-.hud-ring{position:absolute;width:270px;height:270px;border:1px solid #35dfff2c;border-radius:50%;box-shadow:0 0 25px #16cfff16,inset 0 0 22px #16cfff10;transform:rotateX(68deg) translateY(66px);z-index:0}
-.hud-ring:before,.hud-ring:after{content:"";position:absolute;inset:14px;border:1px dashed #35dfff35;border-radius:50%}
-.hud-ring:after{inset:-13px;border:1px solid #35dfff18}
-.floor{position:absolute;bottom:8%;width:230px;height:38px;border-radius:50%;background:#20dfff20;filter:blur(13px);box-shadow:0 0 38px #20dfff2a}
-.robot{width:300px;height:340px;position:relative;z-index:2;transform-origin:50% 54%;transform-style:preserve-3d;transition:transform .075s linear;will-change:transform;filter:drop-shadow(0 18px 16px #0009)}
-.head{position:absolute;left:42px;top:28px;width:216px;height:222px;border:2px solid #62eaff;border-radius:47% 47% 42% 42% / 38% 38% 48% 48%;background:linear-gradient(115deg,#0b263b 0%,#4a8096 13%,#b5e5ee 23%,#315e75 38%,#0b263b 58%,#7bb8c9 76%,#183b52 100%);box-shadow:inset 9px 5px 14px #e2fbff55,inset -13px -15px 24px #020d1c,0 0 20px #23dfff55,0 0 48px #13bfff24;transform:translateZ(22px);transform-style:preserve-3d}
-.head:before{content:"";position:absolute;inset:8px 10px 12px;border:1px solid #b8f7ff66;border-radius:48% 48% 42% 42% / 38% 38% 48% 48%;box-shadow:inset 0 0 16px #8ceeff20}
-.head:after{content:"";position:absolute;left:35px;right:35px;bottom:-8px;height:22px;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#0b2539,#82d8e9 50%,#0a2237);border:1px solid #5edcf5;transform:translateZ(-5px)}
-.temple{position:absolute;top:82px;width:30px;height:78px;border:2px solid #7cecff;border-radius:12px;background:linear-gradient(90deg,#071a2a,#4d91a8 48%,#0b263a);box-shadow:0 0 13px #22dfff66,inset 0 0 8px #b4f7ff55;z-index:-1}
-.temple.left{left:-22px}.temple.right{right:-22px}
-.temple:before{content:"";position:absolute;left:7px;top:14px;width:12px;height:48px;border-radius:8px;background:repeating-linear-gradient(180deg,#48eaff 0 3px,transparent 3px 9px);opacity:.75;filter:drop-shadow(0 0 4px #32dfff)}
-.crown{position:absolute;top:-15px;left:75px;width:66px;height:20px;border:2px solid #7beaff;border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#0a2034,#8bd8e8,#0a2034);box-shadow:0 0 13px #20dfff55}
-.crown:after{content:"";position:absolute;left:28px;top:-13px;width:8px;height:12px;border-radius:6px;background:#7cf5ff;box-shadow:0 0 14px #27dfff}
-.brow{position:absolute;top:69px;left:27px;width:158px;height:19px;border-radius:50%;background:linear-gradient(90deg,#061726,#9bdce8 50%,#071a2c);box-shadow:0 3px 7px #020a13;z-index:2}
-.faceplate{position:absolute;left:20px;top:80px;width:172px;height:103px;border:2px solid #42cde9;border-radius:32px 32px 42px 42px;background:linear-gradient(145deg,#071a2b,#020b16 60%,#143c52);box-shadow:inset 0 0 18px #000,0 0 13px #13cfff55;transform:translateZ(15px)}
-.eye-socket{position:absolute;top:22px;width:58px;height:42px;border:2px solid #286d87;border-radius:18px 18px 22px 22px;background:linear-gradient(180deg,#020914,#09243a);box-shadow:inset 0 0 11px #000,0 0 8px #1edcff33;overflow:hidden}
-.eye-socket.left{left:17px}.eye-socket.right{right:17px}
-.eye{position:absolute;left:8px;top:5px;width:38px;height:27px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 38%,#f2ffff 0%,#9df8ff 16%,#30dfff 42%,#0876b5 72%,#032b4b 100%);box-shadow:0 0 8px #55edff,0 0 20px #0ccfff,inset 0 -5px 8px #00395c;transition:transform .09s ease}
-.eye:after{content:"";position:absolute;left:7px;top:4px;width:10px;height:6px;border-radius:50%;background:#fff;filter:blur(1px);opacity:.9}
-.bridge{position:absolute;left:82px;top:39px;width:9px;height:48px;border-radius:8px;background:linear-gradient(90deg,#03101d,#3c8298,#061a2b);box-shadow:0 0 8px #20cfff44}
-.cheek-panel{position:absolute;top:67px;width:19px;height:5px;border-radius:4px;background:#36dfff;box-shadow:0 0 9px #21dfff}
-.cheek-panel.left{left:7px}.cheek-panel.right{right:7px}
-.nose{position:absolute;left:80px;top:52px;width:12px;height:20px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#061725,#4b9bb0,#071b2b);opacity:.8}
-.mouth{position:absolute;left:59px;bottom:13px;width:54px;height:8px;border:1px solid #39cce8;border-radius:4px 4px 10px 10px;background:repeating-linear-gradient(90deg,#3fe8ff 0 3px,#082b40 3px 7px);box-shadow:0 0 10px #16cfff66;transition:width .12s,height .12s}
-.jaw{position:absolute;left:49px;bottom:14px;width:118px;height:24px;border:1px solid #4edaf1;border-radius:8px 8px 25px 25px;background:linear-gradient(180deg,#27566c,#061a2a);box-shadow:inset 0 4px 8px #0009,0 0 10px #1bcfff33;transform:translateZ(9px)}
-.jaw:after{content:"";position:absolute;left:36px;top:6px;width:44px;height:3px;border-radius:4px;background:#4deaff;box-shadow:0 0 8px #31dfff}
-.neck{position:absolute;left:115px;top:235px;width:70px;height:55px;border:2px solid #57dff5;border-radius:13px 13px 20px 20px;background:linear-gradient(90deg,#061a2b,#8ccbd9 45%,#143c53 75%,#041525);box-shadow:inset 0 0 12px #000,0 0 13px #1dcfff44;transform:translateZ(7px)}
-.neck:before,.neck:after{content:"";position:absolute;top:10px;width:7px;height:30px;border-radius:4px;background:#41dfff;box-shadow:0 0 8px #22dfff}
-.neck:before{left:12px}.neck:after{right:12px}
-.shoulders{position:absolute;left:23px;top:267px;width:254px;height:64px;border:2px solid #4bd9f3;border-radius:48% 48% 16px 16px;background:linear-gradient(100deg,#061827,#2c667e 18%,#a2d9e4 36%,#163d55 53%,#8ccbd9 73%,#061827);box-shadow:inset 0 8px 14px #c9f8ff55,inset 0 -14px 20px #020b17,0 0 22px #15cfff38;transform:translateZ(2px)}
-.shoulders:before{content:"";position:absolute;left:95px;top:10px;width:60px;height:35px;border:2px solid #73eaff;border-radius:12px;background:radial-gradient(circle,#40eaff 0 5px,#0b3650 7px,#061522 65%);box-shadow:0 0 14px #1bdfff66}
-.shoulders:after{content:"";position:absolute;left:118px;top:17px;width:14px;height:14px;border-radius:50%;background:#a5fbff;box-shadow:0 0 12px #3feaff}
-.scanline{position:absolute;left:4%;right:4%;top:0;height:1px;background:#49eaff66;box-shadow:0 0 12px #28dfff;animation:scan 5s linear infinite;pointer-events:none;z-index:4}
-@keyframes scan{0%{top:5%;opacity:0}10%{opacity:.8}90%{opacity:.7}100%{top:95%;opacity:0}}
-@keyframes startled{0%,100%{translate:0 0}25%{translate:-4px 0}75%{translate:4px 0}}
-.shake{animation:startled .28s ease-in-out 2}
-@keyframes breathe{0%,100%{transform:translateZ(2px) scale(1)}50%{transform:translateZ(2px) scale(1.012)}}
-.shoulders{animation:breathe 3.8s ease-in-out infinite}
-@media(max-height:650px){.robot{scale:.86}.stage{min-height:230px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030a13}
+body{font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% 35%,#102c42 0%,#061321 58%,#02070e 100%)}
+main{width:100%;height:100%;padding:2px;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:230px;overflow:hidden;border:1px solid #176d8e;border-radius:15px;background:radial-gradient(ellipse at 50% 40%,#12364e 0%,#071a2b 62%,#020912 100%);box-shadow:inset 0 0 38px #000a,0 6px 22px #0008}
+#scene{display:block;width:100%;height:100%;touch-action:pan-y}
+.hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#1bdfff08,transparent 28%,transparent 75%,#12bce90c)}
+.hud:before{content:"";position:absolute;left:8%;right:8%;top:8%;height:1px;background:linear-gradient(90deg,transparent,#43eaff66,transparent);box-shadow:0 0 10px #29dfff}
+.label{position:absolute;left:12px;top:10px;color:#83eaff;font:600 10px Arial;letter-spacing:2px;text-shadow:0 0 8px #22cfff}
+.status{position:absolute;right:12px;top:10px;color:#4fe7ff;font:10px Arial;letter-spacing:1px}
+@media(max-height:520px){.label,.status{top:5px}}
 </style>
 </head>
-<body>
-<main>
-<section class="stage" aria-label="JARVIS 3D holographic robot head">
-<div class="hud-ring"></div><div class="floor"></div><div class="scanline"></div>
-<div class="robot" id="robot">
-<div class="shoulders"></div>
-<div class="neck"></div>
-<div class="head" id="head">
-<div class="temple left"></div><div class="temple right"></div><div class="crown"></div>
-<div class="brow"></div>
-<div class="faceplate">
-<div class="eye-socket left"><div class="eye" id="eyeL"></div></div>
-<div class="eye-socket right"><div class="eye" id="eyeR"></div></div>
-<div class="bridge"></div><div class="nose"></div>
-<div class="cheek-panel left"></div><div class="cheek-panel right"></div>
-<div class="mouth" id="mouth"></div>
-</div>
-<div class="jaw"></div>
-</div>
-</div>
-</section>
-</main>
+<body><main><section class="stage" aria-label="JARVIS real-time 3D android head">
+<canvas id="scene"></canvas><div class="hud"></div><div class="label">J.A.R.V.I.S // NEURAL INTERFACE</div><div class="status" id="moodLabel">ONLINE</div>
+</section></main>
+<script src="three.min.js"></script>
 <script>
-(function(){
-const robot=document.getElementById('robot'),head=document.getElementById('head'),shoulders=document.querySelector('.shoulders'),eyeL=document.getElementById('eyeL'),eyeR=document.getElementById('eyeR'),mouth=document.getElementById('mouth');
-let smoothRoll=0,smoothPitch=0,lastMagnitude=1,lastShake=0,lastX=0,lastY=0,lastZ=0;
+(()=> {
+'use strict';
+const canvas=document.getElementById('scene'),label=document.getElementById('moodLabel');
+if(!window.THREE){label.textContent='3D ENGINE NOT LOADED';return;}
+const THREE=window.THREE;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x061522,0.045);
+const camera=new THREE.PerspectiveCamera(34,1,0.1,100);camera.position.set(0,1.15,8.8);camera.lookAt(0,0.45,0);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+scene.add(new THREE.HemisphereLight(0x9eeeff,0x07101d,2.0));
+const key=new THREE.DirectionalLight(0xd7f8ff,3.0);key.position.set(-4,6,6);scene.add(key);
+const rim=new THREE.PointLight(0x13cfff,35,12);rim.position.set(3,2,2);scene.add(rim);
+const fill=new THREE.PointLight(0x257bff,20,10);fill.position.set(-3,-1,3);scene.add(fill);
+const cyan=new THREE.PointLight(0x19ddff,18,7);cyan.position.set(0,0,3);scene.add(cyan);
+const mat=(color,metalness=.7,roughness=.28,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+const titanium=mat(0x557d91,.88,.24),silver=mat(0xb7d9e2,.82,.2),dark=mat(0x071827,.72,.3),black=mat(0x020a13,.3,.18),blue=mat(0x12425e,.85,.22),glow=mat(0x42eaff,.35,.18,0x12cfff,3.2),whiteGlow=mat(0xdfffff,.2,.12,0x6cefff,2.4);
+const root=new THREE.Group();scene.add(root);
+const bust=new THREE.Group();root.add(bust);
+const head=new THREE.Group();bust.add(head);
+function mesh(geometry,material,parent,x=0,y=0,z=0,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
+function sphere(parent,material,x,y,z,sx,sy,sz){return mesh(new THREE.SphereGeometry(1,40,28),material,parent,x,y,z,sx,sy,sz);}
+function box(parent,material,x,y,z,sx,sy,sz,bevel=0){const g=bevel?new THREE.BoxGeometry(sx,sy,sz,2,2,2):new THREE.BoxGeometry(sx,sy,sz);return mesh(g,material,parent,x,y,z);}
+function cyl(parent,material,x,y,z,r1,r2,h,segments=32){const g=new THREE.CylinderGeometry(r1,r2,h,segments);return mesh(g,material,parent,x,y,z);}
+function torus(parent,material,x,y,z,r,t,rx=0){const m=mesh(new THREE.TorusGeometry(r,t,12,64),material,parent,x,y,z);m.rotation.x=rx;return m;}
+// Neck and articulated collar
+const neck=new THREE.Group();bust.add(neck);neck.position.y=-1.35;
+cyl(neck,titanium,0,.28,0,.42,.52,.72);cyl(neck,dark,0,.02,0,.48,.48,.13);
+for(let i=0;i<3;i++){const y=.05+i*.19;torus(neck,silver,0,y,.0,.43,.045);torus(neck,glow,0,y,.02,.445,.012);}
+box(neck,blue,0,-.2,.08,.9,.16,.55);sphere(neck,glow,0,-.2,.37,.13,.13,.06);
+// Shoulder / upper torso pedestal
+sphere(bust,titanium,0,-1.78,0,1.55,.48,.62);
+sphere(bust,silver,0,-1.82,.12,1.32,.31,.56);
+const chest=box(bust,dark,0,-1.77,.61,.82,.5,.2);chest.material=dark;
+torus(bust,glow,0,-1.77,.735,.19,.035);
+sphere(bust,whiteGlow,0,-1.77,.75,.075,.075,.035);
+for(const side of [-1,1]){
+ const pod=new THREE.Group();bust.add(pod);pod.position.set(side*1.28,-1.58,0);
+ sphere(pod,titanium,0,0,0,.34,.4,.42);sphere(pod,silver,0,.04,.24,.22,.27,.2);
+ for(let j=0;j<3;j++)box(pod,glow,side*-.015,-.12+j*.12,.43,.11,.025,.025);
+}
+// Main cranium, sculpted shell
+sphere(head,titanium,0,.12,0,1.12,1.27,.82);
+sphere(head,silver,0,.18,.12,1.04,1.2,.77);
+sphere(head,dark,0,-.35,.57,.91,.67,.32);
+sphere(head,blue,0,-.35,.64,.84,.59,.27);
+// Crown plating
+sphere(head,titanium,0,1.12,-.02,.72,.28,.64);
+box(head,silver,0,1.28,.05,.68,.12,.5);
+box(head,glow,0,1.37,.13,.19,.045,.08);
+for(const side of [-1,1]){
+ // Side temples and circular acoustic / cooling details
+ const temple=new THREE.Group();head.add(temple);temple.position.set(side*1.02,.05,.03);temple.rotation.z=side*-.12;
+ sphere(temple,titanium,0,0,0,.25,.59,.5);
+ sphere(temple,dark,0,.04,.39,.19,.4,.17);
+ torus(temple,glow,0,.05,.53,.22,.035);
+ for(let k=0;k<4;k++)box(temple,glow,0,-.28+k*.16,.52,.12,.025,.018);
+ // cheek armor
+ sphere(head,silver,side*.76,-.46,.57,.27,.38,.28);
+ box(head,blue,side*.78,-.5,.81,.24,.12,.06);
+ // brow ridges
+ const brow=box(head,titanium,side*.43,.43,.71,.67,.16,.18);brow.rotation.z=side*-.09;
+}
+// Face shield
+sphere(head,black,0,-.05,.76,.82,.52,.2);
+const faceplate=mesh(new THREE.SphereGeometry(1,48,32),dark,head,0,-.06,.82,.82,.5,.16);
+// Eyes: deep sockets, luminous iris and vertical pupil
+const eyes=[];
+for(const side of [-1,1]){
+ const eyeGroup=new THREE.Group();head.add(eyeGroup);eyeGroup.position.set(side*.4,.12,.91);
+ sphere(eyeGroup,black,0,0,0,.34,.245,.12);
+ sphere(eyeGroup,glow,0,0,.09,.255,.16,.07);
+ sphere(eyeGroup,whiteGlow,0,.015,.145,.12,.11,.035);
+ sphere(eyeGroup,black,0,0,.17,.045,.095,.02);
+ sphere(eyeGroup,whiteGlow,-.07,.07,.19,.035,.025,.012);
+ eyes.push(eyeGroup);
+ // upper and lower eyelid rims
+ const rim1=torus(eyeGroup,silver,0,0,.035,.285,.027);rim1.scale.y=.72;
+}
+// Nose bridge and cheek vents
+sphere(head,silver,0,-.2,.92,.12,.25,.13);
+sphere(head,titanium,0,-.39,.96,.16,.12,.14);
+for(const side of [-1,1])for(let i=0;i<3;i++)box(head,glow,side*.65,-.56+i*.09,.86,.11,.018,.02);
+// Articulated jaw and mouth grille
+const jaw=new THREE.Group();head.add(jaw);jaw.position.set(0,-.66,.72);
+sphere(jaw,titanium,0,-.05,0,.66,.3,.25);
+sphere(jaw,silver,0,-.1,.12,.57,.23,.2);
+const mouth=box(jaw,glow,0,.02,.305,.42,.035,.025);
+for(let i=0;i<5;i++)box(jaw,black,-.16+i*.08,.02,.33,.018,.06,.018);
+// Chin plate
+sphere(jaw,blue,0,-.25,.2,.32,.1,.12);
+torus(jaw,glow,0,-.25,.29,.12,.018);
+// Back head accent rings
+for(const side of [-1,1]){const antenna=cyl(head,glow,side*.68,1.12,-.18,.035,.035,.22,16);antenna.rotation.z=side*.3;}
+// holographic floor and circular rings
+const floorRing=new THREE.Group();scene.add(floorRing);floorRing.position.set(0,-2.18,0);floorRing.rotation.x=-Math.PI/2;
+const ring1=torus(floorRing,glow,0,0,0,1.55,.012);ring1.rotation.x=0;
+const ring2=torus(floorRing,blue,0,0,0,1.83,.009);ring2.rotation.x=0;
+const grid=new THREE.GridHelper(8,28,0x15536b,0x0c2a3b);grid.position.y=-2.2;scene.add(grid);
+// tiny floating holographic particles
+const particles=new THREE.Group();scene.add(particles);
+for(let i=0;i<28;i++){const a=i*2.399,r=2.15+(i%5)*.12;const p=sphere(particles,i%3===0?glow:blue,Math.cos(a)*r,-.4+((i*7)%13)*.19,Math.sin(a)*.35,.018,.018,.018);}
+let roll=0,pitch=0,yaw=0,targetRoll=0,targetPitch=0,targetYaw=0,lastMag=1,bounce=0,lastX=0,lastY=0,lastZ=0,lastShake=0,mood='ONLINE',speaking=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
-const radToDeg=r=>r*180/Math.PI;
 window.updateSensorData=function(x,y,z){
- x=Number(x);y=Number(y);z=Number(z??0);
- if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return;
- const magnitude=Math.sqrt(x*x+y*y+z*z);
- if(magnitude<0.12)return;
- const rollRaw=radToDeg(Math.atan2(y,z));
- const pitchRaw=radToDeg(Math.atan2(-x,Math.sqrt(y*y+z*z)));
- smoothRoll=lerp(smoothRoll,clamp(rollRaw,-65,65),0.48);
- smoothPitch=lerp(smoothPitch,clamp(pitchRaw,-65,65),0.48);
- const roll=clamp(smoothRoll,-55,55),pitch=clamp(smoothPitch,-55,55);
- const verticalMotion=clamp((magnitude-lastMagnitude)*22,-9,9);
- lastMagnitude=lerp(lastMagnitude,magnitude,0.30);
- const yawFromZ=clamp((z-0.98)*22,-12,12);
- robot.style.transform='translateY('+(-Math.abs(verticalMotion)*0.7)+'px) rotateX('+(-pitch*0.20)+'deg) rotateZ('+(roll*0.24)+'deg)';
- head.style.transform='translateZ(22px) rotateX('+(-pitch*0.48)+'deg) rotateY('+(roll*0.62+yawFromZ)+'deg) rotateZ('+(roll*0.18)+'deg)';
- shoulders.style.transform='translateZ(2px) rotateX('+(-pitch*0.20)+'deg) rotateZ('+(roll*0.22)+'deg)';
- const eyeX=clamp(roll*0.15+yawFromZ*0.35,-9,9),eyeY=clamp(pitch*0.12,-6,6);
- eyeL.style.transform='translate('+eyeX+'px,'+eyeY+'px)';
- eyeR.style.transform='translate('+eyeX+'px,'+eyeY+'px)';
- mouth.style.width=(Math.abs(pitch)>27||Math.abs(roll)>27?'42px':'54px');
- mouth.style.height=(Math.abs(pitch)>27||Math.abs(roll)>27?'11px':'8px');
- const now=Date.now(),delta=Math.sqrt((x-lastX)**2+(y-lastY)**2+(z-lastZ)**2);
- if(delta>0.22&&now-lastShake>420){robot.classList.remove('shake');void robot.offsetWidth;robot.classList.add('shake');lastShake=now}
+ x=Number(x);y=Number(y);z=Number(z??0);if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return;
+ const mag=Math.sqrt(x*x+y*y+z*z);if(mag<.12)return;
+ const rollDeg=Math.atan2(y,z)*180/Math.PI;
+ const pitchDeg=Math.atan2(-x,Math.sqrt(y*y+z*z))*180/Math.PI;
+ targetRoll=clamp(rollDeg,-65,65);targetPitch=clamp(pitchDeg,-60,60);
+ targetYaw=clamp((z-0.98)*18,-12,12);
+ bounce=clamp((mag-lastMag)*.018,-.035,.035);lastMag=lastMag*.72+mag*.28;
+ const now=Date.now(),delta=Math.hypot(x-lastX,y-lastY,z-lastZ);
+ if(delta>.22&&now-lastShake>450){head.rotation.z+=.045;lastShake=now;}
  lastX=x;lastY=y;lastZ=z;
 };
-window.resetSensor=function(){
- smoothRoll=0;smoothPitch=0;lastMagnitude=1;
- robot.style.transform='';head.style.transform='translateZ(22px)';shoulders.style.transform='translateZ(2px)';
- eyeL.style.transform='';eyeR.style.transform='';mouth.style.width='54px';mouth.style.height='8px';
-};
+window.setMood=function(next){mood=String(next||'ONLINE').toUpperCase();label.textContent=mood;};
+window.setSpeaking=function(on){speaking=!!on;};
+window.resetSensor=function(){targetRoll=targetPitch=targetYaw=0;};
+let blinkAt=performance.now()+2600,blinkStart=0;
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(canvas);resize();
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const t=clock.getElapsedTime(),now=performance.now();
+ roll+=(targetRoll-roll)*.19;pitch+=(targetPitch-pitch)*.19;yaw+=(targetYaw-yaw)*.16;
+ root.position.y=-.04+Math.sin(t*1.5)*.025+Math.abs(bounce)*.7;
+ head.rotation.set(-pitch*.009, yaw*.018+roll*.006, -roll*.012);
+ bust.rotation.z=-roll*.0035;bust.rotation.x=-pitch*.002;
+ neck.rotation.z=-roll*.002;
+ eyes.forEach(e=>{e.scale.y=1;});
+ if(now>blinkAt){blinkStart=now;blinkAt=now+2600+Math.random()*2600;}
+ if(blinkStart&&now-blinkStart<125){const v=Math.max(.06,Math.abs(now-blinkStart-62)/62);eyes.forEach(e=>e.scale.y=v);}
+ if(speaking){jaw.rotation.x=.10+Math.abs(Math.sin(t*13))*.15;mouth.scale.y=1.2+Math.abs(Math.sin(t*13))*.8;}
+ else{jaw.rotation.x=Math.sin(t*1.3)*.012;mouth.scale.y=1;}
+ const pulse=1+Math.sin(t*2.1)*.08;glow.emissiveIntensity=2.8+Math.sin(t*2.5)*.45;
+ ring1.rotation.z=t*.13;ring2.rotation.z=-t*.09;particles.rotation.y=t*.045;
+ camera.position.x=Math.sin(t*.18)*.08;camera.lookAt(0,.05,0);
+ renderer.render(scene,camera);
+}
+animate();
 })();
 </script>
-</body>
-</html>
+</body></html>
