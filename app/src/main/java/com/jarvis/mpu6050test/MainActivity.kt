@@ -76,20 +76,16 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Let Android fit the app content between the system bars.
+        // Do not draw edge-to-edge or add guessed/manual system-bar padding.
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = 0xFF071426.toInt()
         window.navigationBarColor = 0xFF000000.toInt()
 
-        // Android 15 edge-to-edge: reserve the real system-bar heights
-        // before laying out the USB label and compact control row.
-        val statusBarId = resources.getIdentifier("status_bar_height", "dimen", "android")
-        val navigationBarId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
-        val statusBarHeight = if (statusBarId > 0) resources.getDimensionPixelSize(statusBarId) else (24 * resources.displayMetrics.density).toInt()
-        val navigationBarHeight = if (navigationBarId > 0) resources.getDimensionPixelSize(navigationBarId) else (24 * resources.displayMetrics.density).toInt()
-
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(5, statusBarHeight + (8 * resources.displayMetrics.density).toInt(), 5, navigationBarHeight + (2 * resources.displayMetrics.density).toInt())
+            val sidePadding = (5 * resources.displayMetrics.density).toInt()
+            setPadding(sidePadding, sidePadding, sidePadding, sidePadding)
             setBackgroundColor(0xFF071426.toInt())
         }
         usbStatus = TextView(this).apply {
