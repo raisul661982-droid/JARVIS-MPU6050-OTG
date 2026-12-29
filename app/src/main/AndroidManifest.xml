@@ -6,6 +6,8 @@
         android:required="true" />
 
     <application
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:label="JARVIS MPU6050 Test"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
