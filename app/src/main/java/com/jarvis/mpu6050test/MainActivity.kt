@@ -16,6 +16,9 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.hoho.android.usbserial.driver.CdcAcmSerialDriver
 import com.hoho.android.usbserial.driver.ProbeTable
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -75,6 +78,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = 0xFF071426.toInt()
+        window.navigationBarColor = 0xFF000000.toInt()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -118,8 +124,9 @@ class MainActivity : Activity() {
             webViewClient = WebViewClient()
             loadUrl("file:///android_asset/index.html")
         }
-        root.setOnApplyWindowInsetsListener { view, insets ->
-            view.setPadding(5, insets.systemWindowInsetTop + 3, 5, 2)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(5, bars.top + 6, 5, bars.bottom + 2)
             insets
         }
         root.addView(usbStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
