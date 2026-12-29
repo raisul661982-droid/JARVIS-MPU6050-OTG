@@ -1,88 +1,117 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>JARVIS Full Body</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JARVIS 3D Holographic AI</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 50% 30%,#143b57,#071426 70%);color:#eaf8ff;font-family:Arial,sans-serif}
-main{height:100%;max-width:520px;margin:auto;padding:2px 4px;display:flex;flex-direction:column;text-align:center}
-.stage{flex:1;min-height:250px;max-height:none;margin-top:2px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #176b91;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#164361,#0b2438 52%,#081827);box-shadow:0 12px 35px #0005;perspective:900px}.stage:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#12c8ff13;filter:blur(25px)}
- .axis-readout{position:absolute;top:12px;left:10px;right:10px;z-index:5;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font:700 13px Arial,sans-serif;color:#c9f8ff;text-shadow:0 0 8px #38d9ff}.axis-readout span{padding:7px 10px;border:1px solid #38d9ff66;border-radius:10px;background:#061b2ccc;min-width:82px}.floor{position:absolute;bottom:8%;width:210px;height:35px;border-radius:50%;background:#38d9ff18;filter:blur(5px);box-shadow:0 0 30px #38d9ff22}
-.robot{width:250px;height:355px;position:relative;z-index:1;transform-origin:50% 58%;transform-style:preserve-3d;transition:transform .12s ease-out;filter:drop-shadow(0 12px 9px #0005)}
-/* More visible, coordinated motion while keeping the original robot artwork. */
-.axis-readout{display:none!important}
-.head,.torso,.arm,.leg,.hand{transition:transform .075s ease-out}
-.robot{transition:transform .075s linear;will-change:transform}
-
-.antenna{position:absolute;left:119px;top:2px;width:12px;height:26px;border-radius:8px;background:linear-gradient(90deg,#2387a8,#a7f4ff,#2387a8);box-shadow:0 0 12px #38d9ff}.antenna:before{content:"";position:absolute;width:18px;height:18px;left:-3px;top:-8px;border-radius:50%;background:#38d9ff;box-shadow:0 0 16px #38d9ff}
-.head{position:absolute;left:55px;top:24px;width:140px;height:116px;border:5px solid #4acff4;border-radius:39px 39px 43px 43px;background:linear-gradient(145deg,#e5fbff,#75bdd6 62%,#36738f);box-shadow:inset 0 -9px 17px #123e58,0 0 22px #25cfff55;transform:translateZ(12px)}
-.ear{position:absolute;top:42px;width:16px;height:38px;background:linear-gradient(#65d8f2,#2584a7);border:3px solid #9af0ff;border-radius:8px}.ear.left{left:-14px}.ear.right{right:-14px}
-.face{position:absolute;left:13px;top:24px;width:104px;height:63px;border-radius:21px;background:#061b2c;display:flex;align-items:center;justify-content:space-evenly;box-shadow:inset 0 0 14px #000}.eye{width:29px;height:35px;border-radius:13px;background:linear-gradient(#70f4ff,#13a9e1);box-shadow:0 0 13px #20dfff;transition:transform .12s ease}
-.mouth{position:absolute;left:47px;top:94px;width:40px;height:6px;border-radius:10px;background:#123f59;box-shadow:inset 0 2px 4px #061b2c}.cheek{position:absolute;top:83px;width:9px;height:5px;border-radius:50%;background:#55dfff88}.cheek.left{left:19px}.cheek.right{right:19px}
-.neck{position:absolute;left:108px;top:132px;width:34px;height:24px;border-radius:8px;background:linear-gradient(90deg,#28647d,#a2e9f7,#28647d);border:2px solid #56cce9}
-.torso{position:absolute;left:64px;top:151px;width:122px;height:112px;border:4px solid #4acff4;border-radius:28px 28px 23px 23px;background:linear-gradient(145deg,#d7f7ff,#6aafc9 42%,#225775);box-shadow:inset 0 -12px 18px #123e58,0 0 18px #25cfff33;transform:translateZ(4px)}
-.chest{position:absolute;left:24px;top:17px;width:66px;height:61px;border-radius:17px;border:3px solid #8cecff;background:linear-gradient(145deg,#10334a,#071b2d);box-shadow:inset 0 0 14px #000}.chest-core{position:absolute;left:20px;top:15px;width:20px;height:20px;border-radius:50%;background:#51eaff;box-shadow:0 0 14px #38d9ff,0 0 26px #38d9ff66}.chest-line{position:absolute;left:14px;top:43px;width:32px;height:4px;border-radius:4px;background:#42cce9}.belt{position:absolute;left:12px;right:12px;bottom:9px;height:8px;border-radius:6px;background:#173e56;border:1px solid #70dff5}
-.shoulder{position:absolute;top:160px;width:31px;height:31px;border-radius:50%;border:3px solid #9ceeff;background:radial-gradient(circle at 35% 30%,#d7faff,#3294b3 70%);z-index:2}.shoulder.left{left:42px}.shoulder.right{right:42px}
-.arm{position:absolute;top:185px;width:25px;height:77px;border:3px solid #58d6f2;border-radius:14px;background:linear-gradient(90deg,#24627d,#b6edf6 48%,#286984);transform-origin:50% 12px;box-shadow:inset 0 -7px 10px #16435c}.arm.left{left:43px;transform:rotate(7deg)}.arm.right{right:43px;transform:rotate(-7deg)}.elbow{position:absolute;bottom:-8px;left:2px;width:15px;height:15px;border-radius:50%;background:#3b9fbd;border:2px solid #a1efff}
-.hand{position:absolute;top:251px;width:27px;height:34px;border-radius:11px 11px 14px 14px;border:3px solid #8deaff;background:linear-gradient(#70c8df,#286985)}.hand.left{left:42px}.hand.right{right:42px}.finger{position:absolute;bottom:-5px;left:6px;width:10px;height:12px;border-radius:5px;background:#4ca9c4;border:2px solid #9cecff}
-.hip{position:absolute;left:82px;top:255px;width:86px;height:25px;border-radius:13px;background:linear-gradient(#7ac6dc,#245a75);border:3px solid #57d5f1;z-index:2}.leg{position:absolute;top:273px;width:37px;height:62px;border:3px solid #56d5f1;border-radius:12px 12px 14px 14px;background:linear-gradient(90deg,#245b76,#a5e5f2 48%,#286984);transform-origin:50% 8px}.leg.left{left:84px}.leg.right{right:84px}.knee{position:absolute;top:22px;left:6px;width:19px;height:15px;border-radius:7px;background:#276985;border:2px solid #9cecff}
-.foot{position:absolute;top:326px;width:51px;height:24px;border-radius:9px 13px 8px 8px;border:3px solid #70def5;background:linear-gradient(#68b9d0,#19445e);box-shadow:0 4px 8px #0004}.foot.left{left:75px}.foot.right{right:75px}.foot:after{content:"";position:absolute;bottom:3px;left:8px;width:29px;height:3px;border-radius:3px;background:#4fe7ff;box-shadow:0 0 6px #38d9ff}
-@keyframes startled{0%,100%{translate:0 0}25%{translate:-5px 0}75%{translate:5px 0}}.shake{animation:startled .32s ease-in-out 2}
-@media(max-height:650px){.stage{min-height:220px}.robot{scale:.88}}
-</style></head><body><main><section class="stage" aria-label="JARVIS full body motion display"><div class="axis-readout"><span id="axisX">X: 0.00°</span><span id="axisY">Y: 0.00°</span><span id="axisZ">Z: 0.00°</span></div><div class="floor"></div><div class="robot" id="robot">
-<div class="antenna"></div><div class="head"><div class="ear left"></div><div class="ear right"></div><div class="face"><div class="eye" id="eyeL"></div><div class="eye" id="eyeR"></div></div><div class="cheek left"></div><div class="cheek right"></div><div class="mouth" id="mouth"></div></div>
-<div class="neck"></div><div class="shoulder left"></div><div class="shoulder right"></div><div class="arm left"><div class="elbow"></div></div><div class="arm right"><div class="elbow"></div></div>
-<div class="torso"><div class="chest"><div class="chest-core"></div><div class="chest-line"></div></div><div class="belt"></div></div><div class="hip"></div>
-<div class="leg left"><div class="knee"></div></div><div class="leg right"><div class="knee"></div></div><div class="hand left"><div class="finger"></div></div><div class="hand right"><div class="finger"></div></div><div class="foot left"></div><div class="foot right"></div>
-</div></section></main>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 35%,#102f4b 0%,#061321 58%,#02070e 100%);color:#dffaff;font-family:Arial,sans-serif}
+main{height:100%;max-width:520px;margin:auto;padding:3px;display:flex;flex-direction:column}
+.stage{flex:1;min-height:260px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #1a7398;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#123b58 0%,#071d31 52%,#030d18 100%);perspective:1000px;isolation:isolate;box-shadow:inset 0 0 45px #0009,0 8px 30px #0008}
+.stage:before{content:"";position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#13cfff22 0%,#13cfff0b 42%,transparent 70%);filter:blur(8px);z-index:-1}
+.hud-ring{position:absolute;width:270px;height:270px;border:1px solid #35dfff2c;border-radius:50%;box-shadow:0 0 25px #16cfff16,inset 0 0 22px #16cfff10;transform:rotateX(68deg) translateY(66px);z-index:0}
+.hud-ring:before,.hud-ring:after{content:"";position:absolute;inset:14px;border:1px dashed #35dfff35;border-radius:50%}
+.hud-ring:after{inset:-13px;border:1px solid #35dfff18}
+.floor{position:absolute;bottom:8%;width:230px;height:38px;border-radius:50%;background:#20dfff20;filter:blur(13px);box-shadow:0 0 38px #20dfff2a}
+.robot{width:300px;height:340px;position:relative;z-index:2;transform-origin:50% 54%;transform-style:preserve-3d;transition:transform .075s linear;will-change:transform;filter:drop-shadow(0 18px 16px #0009)}
+.head{position:absolute;left:42px;top:28px;width:216px;height:222px;border:2px solid #62eaff;border-radius:47% 47% 42% 42% / 38% 38% 48% 48%;background:linear-gradient(115deg,#0b263b 0%,#4a8096 13%,#b5e5ee 23%,#315e75 38%,#0b263b 58%,#7bb8c9 76%,#183b52 100%);box-shadow:inset 9px 5px 14px #e2fbff55,inset -13px -15px 24px #020d1c,0 0 20px #23dfff55,0 0 48px #13bfff24;transform:translateZ(22px);transform-style:preserve-3d}
+.head:before{content:"";position:absolute;inset:8px 10px 12px;border:1px solid #b8f7ff66;border-radius:48% 48% 42% 42% / 38% 38% 48% 48%;box-shadow:inset 0 0 16px #8ceeff20}
+.head:after{content:"";position:absolute;left:35px;right:35px;bottom:-8px;height:22px;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#0b2539,#82d8e9 50%,#0a2237);border:1px solid #5edcf5;transform:translateZ(-5px)}
+.temple{position:absolute;top:82px;width:30px;height:78px;border:2px solid #7cecff;border-radius:12px;background:linear-gradient(90deg,#071a2a,#4d91a8 48%,#0b263a);box-shadow:0 0 13px #22dfff66,inset 0 0 8px #b4f7ff55;z-index:-1}
+.temple.left{left:-22px}.temple.right{right:-22px}
+.temple:before{content:"";position:absolute;left:7px;top:14px;width:12px;height:48px;border-radius:8px;background:repeating-linear-gradient(180deg,#48eaff 0 3px,transparent 3px 9px);opacity:.75;filter:drop-shadow(0 0 4px #32dfff)}
+.crown{position:absolute;top:-15px;left:75px;width:66px;height:20px;border:2px solid #7beaff;border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#0a2034,#8bd8e8,#0a2034);box-shadow:0 0 13px #20dfff55}
+.crown:after{content:"";position:absolute;left:28px;top:-13px;width:8px;height:12px;border-radius:6px;background:#7cf5ff;box-shadow:0 0 14px #27dfff}
+.brow{position:absolute;top:69px;left:27px;width:158px;height:19px;border-radius:50%;background:linear-gradient(90deg,#061726,#9bdce8 50%,#071a2c);box-shadow:0 3px 7px #020a13;z-index:2}
+.faceplate{position:absolute;left:20px;top:80px;width:172px;height:103px;border:2px solid #42cde9;border-radius:32px 32px 42px 42px;background:linear-gradient(145deg,#071a2b,#020b16 60%,#143c52);box-shadow:inset 0 0 18px #000,0 0 13px #13cfff55;transform:translateZ(15px)}
+.eye-socket{position:absolute;top:22px;width:58px;height:42px;border:2px solid #286d87;border-radius:18px 18px 22px 22px;background:linear-gradient(180deg,#020914,#09243a);box-shadow:inset 0 0 11px #000,0 0 8px #1edcff33;overflow:hidden}
+.eye-socket.left{left:17px}.eye-socket.right{right:17px}
+.eye{position:absolute;left:8px;top:5px;width:38px;height:27px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 38%,#f2ffff 0%,#9df8ff 16%,#30dfff 42%,#0876b5 72%,#032b4b 100%);box-shadow:0 0 8px #55edff,0 0 20px #0ccfff,inset 0 -5px 8px #00395c;transition:transform .09s ease}
+.eye:after{content:"";position:absolute;left:7px;top:4px;width:10px;height:6px;border-radius:50%;background:#fff;filter:blur(1px);opacity:.9}
+.bridge{position:absolute;left:82px;top:39px;width:9px;height:48px;border-radius:8px;background:linear-gradient(90deg,#03101d,#3c8298,#061a2b);box-shadow:0 0 8px #20cfff44}
+.cheek-panel{position:absolute;top:67px;width:19px;height:5px;border-radius:4px;background:#36dfff;box-shadow:0 0 9px #21dfff}
+.cheek-panel.left{left:7px}.cheek-panel.right{right:7px}
+.nose{position:absolute;left:80px;top:52px;width:12px;height:20px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#061725,#4b9bb0,#071b2b);opacity:.8}
+.mouth{position:absolute;left:59px;bottom:13px;width:54px;height:8px;border:1px solid #39cce8;border-radius:4px 4px 10px 10px;background:repeating-linear-gradient(90deg,#3fe8ff 0 3px,#082b40 3px 7px);box-shadow:0 0 10px #16cfff66;transition:width .12s,height .12s}
+.jaw{position:absolute;left:49px;bottom:14px;width:118px;height:24px;border:1px solid #4edaf1;border-radius:8px 8px 25px 25px;background:linear-gradient(180deg,#27566c,#061a2a);box-shadow:inset 0 4px 8px #0009,0 0 10px #1bcfff33;transform:translateZ(9px)}
+.jaw:after{content:"";position:absolute;left:36px;top:6px;width:44px;height:3px;border-radius:4px;background:#4deaff;box-shadow:0 0 8px #31dfff}
+.neck{position:absolute;left:115px;top:235px;width:70px;height:55px;border:2px solid #57dff5;border-radius:13px 13px 20px 20px;background:linear-gradient(90deg,#061a2b,#8ccbd9 45%,#143c53 75%,#041525);box-shadow:inset 0 0 12px #000,0 0 13px #1dcfff44;transform:translateZ(7px)}
+.neck:before,.neck:after{content:"";position:absolute;top:10px;width:7px;height:30px;border-radius:4px;background:#41dfff;box-shadow:0 0 8px #22dfff}
+.neck:before{left:12px}.neck:after{right:12px}
+.shoulders{position:absolute;left:23px;top:267px;width:254px;height:64px;border:2px solid #4bd9f3;border-radius:48% 48% 16px 16px;background:linear-gradient(100deg,#061827,#2c667e 18%,#a2d9e4 36%,#163d55 53%,#8ccbd9 73%,#061827);box-shadow:inset 0 8px 14px #c9f8ff55,inset 0 -14px 20px #020b17,0 0 22px #15cfff38;transform:translateZ(2px)}
+.shoulders:before{content:"";position:absolute;left:95px;top:10px;width:60px;height:35px;border:2px solid #73eaff;border-radius:12px;background:radial-gradient(circle,#40eaff 0 5px,#0b3650 7px,#061522 65%);box-shadow:0 0 14px #1bdfff66}
+.shoulders:after{content:"";position:absolute;left:118px;top:17px;width:14px;height:14px;border-radius:50%;background:#a5fbff;box-shadow:0 0 12px #3feaff}
+.scanline{position:absolute;left:4%;right:4%;top:0;height:1px;background:#49eaff66;box-shadow:0 0 12px #28dfff;animation:scan 5s linear infinite;pointer-events:none;z-index:4}
+@keyframes scan{0%{top:5%;opacity:0}10%{opacity:.8}90%{opacity:.7}100%{top:95%;opacity:0}}
+@keyframes startled{0%,100%{translate:0 0}25%{translate:-4px 0}75%{translate:4px 0}}
+.shake{animation:startled .28s ease-in-out 2}
+@keyframes breathe{0%,100%{transform:translateZ(2px) scale(1)}50%{transform:translateZ(2px) scale(1.012)}}
+.shoulders{animation:breathe 3.8s ease-in-out infinite}
+@media(max-height:650px){.robot{scale:.86}.stage{min-height:230px}}
+</style>
+</head>
+<body>
+<main>
+<section class="stage" aria-label="JARVIS 3D holographic robot head">
+<div class="hud-ring"></div><div class="floor"></div><div class="scanline"></div>
+<div class="robot" id="robot">
+<div class="shoulders"></div>
+<div class="neck"></div>
+<div class="head" id="head">
+<div class="temple left"></div><div class="temple right"></div><div class="crown"></div>
+<div class="brow"></div>
+<div class="faceplate">
+<div class="eye-socket left"><div class="eye" id="eyeL"></div></div>
+<div class="eye-socket right"><div class="eye" id="eyeR"></div></div>
+<div class="bridge"></div><div class="nose"></div>
+<div class="cheek-panel left"></div><div class="cheek-panel right"></div>
+<div class="mouth" id="mouth"></div>
+</div>
+<div class="jaw"></div>
+</div>
+</div>
+</section>
+</main>
 <script>
 (function(){
-const robot=document.getElementById('robot'),head=document.querySelector('.head'),torso=document.querySelector('.torso'),eyeL=document.getElementById('eyeL'),eyeR=document.getElementById('eyeR'),mouth=document.getElementById('mouth'),arms=[...document.querySelectorAll('.arm')],legs=[...document.querySelectorAll('.leg')],hands=[...document.querySelectorAll('.hand')];
-let smoothRoll=0,smoothPitch=0,smoothZ=0,lastMagnitude=1,lastShake=0,lastX=0,lastY=0,lastZ=0;
+const robot=document.getElementById('robot'),head=document.getElementById('head'),shoulders=document.querySelector('.shoulders'),eyeL=document.getElementById('eyeL'),eyeR=document.getElementById('eyeR'),mouth=document.getElementById('mouth');
+let smoothRoll=0,smoothPitch=0,lastMagnitude=1,lastShake=0,lastX=0,lastY=0,lastZ=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const radToDeg=r=>r*180/Math.PI;
 window.updateSensorData=function(x,y,z){
  x=Number(x);y=Number(y);z=Number(z??0);
  if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return;
- // ESP32 sends accelerometer values in g. Derive real tilt from all 3 axes.
  const magnitude=Math.sqrt(x*x+y*y+z*z);
  if(magnitude<0.12)return;
  const rollRaw=radToDeg(Math.atan2(y,z));
  const pitchRaw=radToDeg(Math.atan2(-x,Math.sqrt(y*y+z*z)));
- // Responsive filtering: removes jitter without making the robot feel sluggish.
  smoothRoll=lerp(smoothRoll,clamp(rollRaw,-65,65),0.48);
  smoothPitch=lerp(smoothPitch,clamp(pitchRaw,-65,65),0.48);
- smoothZ=lerp(smoothZ,z,0.42);
  const roll=clamp(smoothRoll,-55,55),pitch=clamp(smoothPitch,-55,55);
  const verticalMotion=clamp((magnitude-lastMagnitude)*22,-9,9);
  lastMagnitude=lerp(lastMagnitude,magnitude,0.30);
- // Whole-body lean plus stronger independent head and torso movement.
- robot.style.transform='translateY('+(-Math.abs(verticalMotion)*0.55)+'px) rotateX('+(-pitch*0.24)+'deg) rotateZ('+(roll*0.30)+'deg)';
- head.style.transform='translateZ(12px) rotateX('+(-pitch*0.62)+'deg) rotateY('+(roll*0.68)+'deg)';
- torso.style.transform='translateZ(4px) rotateX('+(-pitch*0.30)+'deg) rotateZ('+(roll*0.30)+'deg)';
- const eyeX=clamp(roll*0.13,-7,7),eyeY=clamp(pitch*0.12,-6,6);
+ const yawFromZ=clamp((z-0.98)*22,-12,12);
+ robot.style.transform='translateY('+(-Math.abs(verticalMotion)*0.7)+'px) rotateX('+(-pitch*0.20)+'deg) rotateZ('+(roll*0.24)+'deg)';
+ head.style.transform='translateZ(22px) rotateX('+(-pitch*0.48)+'deg) rotateY('+(roll*0.62+yawFromZ)+'deg) rotateZ('+(roll*0.18)+'deg)';
+ shoulders.style.transform='translateZ(2px) rotateX('+(-pitch*0.20)+'deg) rotateZ('+(roll*0.22)+'deg)';
+ const eyeX=clamp(roll*0.15+yawFromZ*0.35,-9,9),eyeY=clamp(pitch*0.12,-6,6);
  eyeL.style.transform='translate('+eyeX+'px,'+eyeY+'px)';
  eyeR.style.transform='translate('+eyeX+'px,'+eyeY+'px)';
- mouth.style.width=(Math.abs(pitch)>27||Math.abs(roll)>27?'30px':'40px');
- const armSwing=clamp(roll*0.78+pitch*0.24,-42,42);
- arms[0].style.transform='rotate('+(7+armSwing)+'deg)';
- arms[1].style.transform='rotate('+(-7+armSwing)+'deg)';
- const legSwing=clamp(roll*0.42-pitch*0.22,-24,24);
- legs[0].style.transform='rotate('+legSwing+'deg)';
- legs[1].style.transform='rotate('+(-legSwing)+'deg)';
- hands[0].style.transform='translate('+clamp(roll*0.10,-5,5)+'px,'+clamp(pitch*0.08,-4,4)+'px)';
- hands[1].style.transform='translate('+clamp(roll*0.10,-5,5)+'px,'+clamp(pitch*0.08,-4,4)+'px)';
- // Z contributes to vertical bounce; sudden 3-axis movement triggers a brief reaction.
+ mouth.style.width=(Math.abs(pitch)>27||Math.abs(roll)>27?'42px':'54px');
+ mouth.style.height=(Math.abs(pitch)>27||Math.abs(roll)>27?'11px':'8px');
  const now=Date.now(),delta=Math.sqrt((x-lastX)**2+(y-lastY)**2+(z-lastZ)**2);
- if(delta>0.22 && now-lastShake>420){
-   robot.classList.remove('shake');void robot.offsetWidth;robot.classList.add('shake');lastShake=now;
- }
+ if(delta>0.22&&now-lastShake>420){robot.classList.remove('shake');void robot.offsetWidth;robot.classList.add('shake');lastShake=now}
  lastX=x;lastY=y;lastZ=z;
 };
 window.resetSensor=function(){
- smoothRoll=0;smoothPitch=0;smoothZ=0;lastMagnitude=1;
- robot.style.transform='';head.style.transform='translateZ(12px)';torso.style.transform='translateZ(4px)';
- eyeL.style.transform='';eyeR.style.transform='';mouth.style.width='40px';
- arms[0].style.transform='rotate(7deg)';arms[1].style.transform='rotate(-7deg)';
- legs.forEach(el=>el.style.transform='');hands.forEach(el=>el.style.transform='');
+ smoothRoll=0;smoothPitch=0;lastMagnitude=1;
+ robot.style.transform='';head.style.transform='translateZ(22px)';shoulders.style.transform='translateZ(2px)';
+ eyeL.style.transform='';eyeR.style.transform='';mouth.style.width='54px';mouth.style.height='8px';
 };
 })();
-</script></body></html>
+</script>
+</body>
+</html>
