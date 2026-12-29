@@ -21,6 +21,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle Three.js for offline WebView rendering
+        run: |
+          curl --fail --location --retry 3 https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js -o app/src/main/assets/three.min.js
+          test -s app/src/main/assets/three.min.js
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
