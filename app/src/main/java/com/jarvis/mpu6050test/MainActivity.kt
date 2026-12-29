@@ -118,11 +118,11 @@ class MainActivity : Activity() {
         }
         fun smallButton(label: String, action: () -> Unit) = Button(this).apply {
             text = label
-            textSize = 10f
+            textSize = 11f
             isAllCaps = false
-            minHeight = dp(48)
-            minimumHeight = dp(48)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
+            minHeight = dp(52)
+            minimumHeight = dp(52)
+            setPadding(dp(3), dp(5), dp(3), dp(5))
             setOnClickListener { action() }
         }
         val checkButton = smallButton("USB CHECK") { checkUsb() }
@@ -135,7 +135,7 @@ class MainActivity : Activity() {
         }.apply {
             isEnabled = false
         }
-        fun buttonParams() = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+        fun buttonParams() = LinearLayout.LayoutParams(0, dp(56), 1f).apply {
             setMargins(dp(3), dp(2), dp(3), dp(2))
         }
         buttons.addView(checkButton, buttonParams())
@@ -152,7 +152,7 @@ class MainActivity : Activity() {
         root.addView(serialStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(espStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(sensorStatus, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(buttons, LinearLayout.LayoutParams(-1, dp(52)))
+        root.addView(buttons, LinearLayout.LayoutParams(-1, dp(60)))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
 
@@ -332,10 +332,14 @@ class MainActivity : Activity() {
         if (parts.size >= 3 && parts[0].trim() == "TILT") {
             val x = parts[1].trim().toFloatOrNull() ?: return
             val y = parts[2].trim().toFloatOrNull() ?: return
+            // Keep compatibility with old X/Y firmware; new firmware can append Z.
+            val z = if (parts.size >= 4) parts[3].trim().toFloatOrNull() ?: return else 0f
             sensorSeen = true
             if (!espReady) setEsp("SERIAL DATA RECEIVED")
-            setSensor("RECEIVING LIVE DATA")
-            runOnUiThread { web.evaluateJavascript("window.updateSensorData(" + x + "," + y + ");", null) }
+            setSensor("LIVE • X/Y/Z DATA")
+            runOnUiThread {
+                web.evaluateJavascript("window.updateSensorData(" + x + "," + y + "," + z + ");", null)
+            }
         }
     }
 
