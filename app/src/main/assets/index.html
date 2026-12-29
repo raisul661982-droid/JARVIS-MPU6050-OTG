@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 50% 30%,#143b57,#071426 70%);color:#eaf8ff;font-family:Arial,sans-serif}
 main{height:100%;max-width:520px;margin:auto;padding:2px 4px;display:flex;flex-direction:column;text-align:center}
 .stage{flex:1;min-height:250px;max-height:none;margin-top:2px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #176b91;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#164361,#0b2438 52%,#081827);box-shadow:0 12px 35px #0005;perspective:900px}.stage:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#12c8ff13;filter:blur(25px)}
-.floor{position:absolute;bottom:8%;width:210px;height:35px;border-radius:50%;background:#38d9ff18;filter:blur(5px);box-shadow:0 0 30px #38d9ff22}
+ .axis-readout{position:absolute;top:12px;left:10px;right:10px;z-index:5;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font:700 13px Arial,sans-serif;color:#c9f8ff;text-shadow:0 0 8px #38d9ff}.axis-readout span{padding:7px 10px;border:1px solid #38d9ff66;border-radius:10px;background:#061b2ccc;min-width:82px}.floor{position:absolute;bottom:8%;width:210px;height:35px;border-radius:50%;background:#38d9ff18;filter:blur(5px);box-shadow:0 0 30px #38d9ff22}
 .robot{width:250px;height:355px;position:relative;z-index:1;transform-origin:50% 58%;transform-style:preserve-3d;transition:transform .12s ease-out;filter:drop-shadow(0 12px 9px #0005)}
 .antenna{position:absolute;left:119px;top:2px;width:12px;height:26px;border-radius:8px;background:linear-gradient(90deg,#2387a8,#a7f4ff,#2387a8);box-shadow:0 0 12px #38d9ff}.antenna:before{content:"";position:absolute;width:18px;height:18px;left:-3px;top:-8px;border-radius:50%;background:#38d9ff;box-shadow:0 0 16px #38d9ff}
 .head{position:absolute;left:55px;top:24px;width:140px;height:116px;border:5px solid #4acff4;border-radius:39px 39px 43px 43px;background:linear-gradient(145deg,#e5fbff,#75bdd6 62%,#36738f);box-shadow:inset 0 -9px 17px #123e58,0 0 22px #25cfff55;transform:translateZ(12px)}
@@ -21,7 +21,7 @@ main{height:100%;max-width:520px;margin:auto;padding:2px 4px;display:flex;flex-d
 .foot{position:absolute;top:326px;width:51px;height:24px;border-radius:9px 13px 8px 8px;border:3px solid #70def5;background:linear-gradient(#68b9d0,#19445e);box-shadow:0 4px 8px #0004}.foot.left{left:75px}.foot.right{right:75px}.foot:after{content:"";position:absolute;bottom:3px;left:8px;width:29px;height:3px;border-radius:3px;background:#4fe7ff;box-shadow:0 0 6px #38d9ff}
 @keyframes startled{0%,100%{translate:0 0}25%{translate:-5px 0}75%{translate:5px 0}}.shake{animation:startled .32s ease-in-out 2}
 @media(max-height:650px){.stage{min-height:220px}.robot{scale:.88}}
-</style></head><body><main><section class="stage" aria-label="JARVIS full body motion display"><div class="floor"></div><div class="robot" id="robot">
+</style></head><body><main><section class="stage" aria-label="JARVIS full body motion display"><div class="axis-readout"><span id="axisX">X: 0.00°</span><span id="axisY">Y: 0.00°</span><span id="axisZ">Z: 0.00°</span></div><div class="floor"></div><div class="robot" id="robot">
 <div class="antenna"></div><div class="head"><div class="ear left"></div><div class="ear right"></div><div class="face"><div class="eye" id="eyeL"></div><div class="eye" id="eyeR"></div></div><div class="cheek left"></div><div class="cheek right"></div><div class="mouth" id="mouth"></div></div>
 <div class="neck"></div><div class="shoulder left"></div><div class="shoulder right"></div><div class="arm left"><div class="elbow"></div></div><div class="arm right"><div class="elbow"></div></div>
 <div class="torso"><div class="chest"><div class="chest-core"></div><div class="chest-line"></div></div><div class="belt"></div></div><div class="hip"></div>
@@ -30,12 +30,13 @@ main{height:100%;max-width:520px;margin:auto;padding:2px 4px;display:flex;flex-d
 <script>
 (function(){
 const robot=document.getElementById('robot'),eyeL=document.getElementById('eyeL'),eyeR=document.getElementById('eyeR'),mouth=document.getElementById('mouth'),arms=[...document.querySelectorAll('.arm')],legs=[...document.querySelectorAll('.leg')];
-let lastShake=0,lastX=0,lastY=0;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-window.updateSensorData=function(x,y){x=Number(x);y=Number(y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-const roll=clamp(y,-45,45)*.72,pitch=clamp(x,-45,45)*.78;robot.style.transform='rotateX('+pitch+'deg) rotateZ('+roll+'deg)';
+let lastShake=0,lastX=0,lastY=0,lastZ=0;const axisX=document.getElementById('axisX'),axisY=document.getElementById('axisY'),axisZ=document.getElementById('axisZ');const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+window.updateSensorData=function(x,y,z){x=Number(x);y=Number(y);z=Number(z??0);if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return;
+axisX.textContent='X: '+x.toFixed(2)+'°';axisY.textContent='Y: '+y.toFixed(2)+'°';axisZ.textContent='Z: '+z.toFixed(2)+'°';
+const roll=clamp(y,-45,45)*.72,pitch=clamp(x,-45,45)*.78,yaw=clamp(z,-45,45)*.55;robot.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg) rotateZ('+roll+'deg)';
 eyeL.style.transform='translate('+clamp(y*.10,-4,4)+'px,'+clamp(x*.08,-3,3)+'px)';eyeR.style.transform='translate('+clamp(y*.10,-4,4)+'px,'+clamp(x*.08,-3,3)+'px)';
 mouth.style.width=(Math.abs(x)>22||Math.abs(y)>22?'31px':'40px');arms[0].style.transform='rotate('+(7+clamp(y*.25,-12,12))+'deg)';arms[1].style.transform='rotate('+(-7+clamp(y*.25,-12,12))+'deg)';legs[0].style.transform='rotate('+clamp(y*.10,-5,5)+'deg)';legs[1].style.transform='rotate('+clamp(y*.10,-5,5)+'deg)';
-const now=Date.now();if(Math.abs(x-lastX)>24||Math.abs(y-lastY)>24){if(now-lastShake>900){robot.classList.remove('shake');void robot.offsetWidth;robot.classList.add('shake');lastShake=now;}}lastX=x;lastY=y;};
-window.resetSensor=function(){robot.style.transform='';eyeL.style.transform='';eyeR.style.transform='';mouth.style.width='40px';arms[0].style.transform='rotate(7deg)';arms[1].style.transform='rotate(-7deg)';legs.forEach(el=>el.style.transform='');};
+const now=Date.now();if(Math.abs(x-lastX)>24||Math.abs(y-lastY)>24||Math.abs(z-lastZ)>24){if(now-lastShake>900){robot.classList.remove('shake');void robot.offsetWidth;robot.classList.add('shake');lastShake=now;}}lastX=x;lastY=y;lastZ=z;};
+window.resetSensor=function(){axisX.textContent='X: 0.00°';axisY.textContent='Y: 0.00°';axisZ.textContent='Z: 0.00°';robot.style.transform='';eyeL.style.transform='';eyeR.style.transform='';mouth.style.width='40px';arms[0].style.transform='rotate(7deg)';arms[1].style.transform='rotate(-7deg)';legs.forEach(el=>el.style.transform='');};
 })();
 </script></body></html>
