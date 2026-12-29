@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
+import android.os.Build
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -127,7 +128,12 @@ class MainActivity : Activity() {
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
         }
 
-        registerReceiver(usbReceiver, filter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(usbReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(usbReceiver, filter)
+        }
     }
 
     private fun findUsbDevice() {
