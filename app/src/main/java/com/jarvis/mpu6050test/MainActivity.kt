@@ -90,17 +90,6 @@ class MainActivity : Activity() {
             setPadding(sidePadding, 0, sidePadding, 0)
             setBackgroundColor(0xFF071426.toInt())
         }
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(
-                sidePadding + bars.left,
-                bars.top + sidePadding,
-                sidePadding + bars.right,
-                bars.bottom + sidePadding
-            )
-            insets
-        }
-        ViewCompat.requestApplyInsets(root)
         usbStatus = TextView(this).apply {
             text = "USB DEVICE: CHECKING"
             textSize = 11f
@@ -142,6 +131,20 @@ class MainActivity : Activity() {
         root.addView(buttons, LinearLayout.LayoutParams(-1, 36))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+
+        // Attach the insets listener only after the root is attached to the window.
+        // Requesting insets before setContentView can leave the root with zero top inset.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                sidePadding + bars.left,
+                bars.top + sidePadding,
+                sidePadding + bars.right,
+                bars.bottom + sidePadding
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
 
         val filter = IntentFilter().apply {
             addAction(ACTION_USB_PERMISSION)
