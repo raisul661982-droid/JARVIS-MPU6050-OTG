@@ -16,7 +16,9 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.hoho.android.usbserial.driver.CdcAcmSerialDriver
 import com.hoho.android.usbserial.driver.ProbeTable
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -76,18 +78,29 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
-        // Let Android fit the app content between the system bars.
-        // Do not draw edge-to-edge or add guessed/manual system-bar padding.
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // Android 15 enforces edge-to-edge for apps targeting SDK 35.
+        // Apply the real system-bar insets to the root instead of guessing pixel heights.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = 0xFF071426.toInt()
         window.navigationBarColor = 0xFF000000.toInt()
 
+        val sidePadding = (5 * resources.displayMetrics.density).toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            val sidePadding = (5 * resources.displayMetrics.density).toInt()
-            setPadding(sidePadding, sidePadding, sidePadding, sidePadding)
+            setPadding(sidePadding, 0, sidePadding, 0)
             setBackgroundColor(0xFF071426.toInt())
         }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                sidePadding + bars.left,
+                bars.top + sidePadding,
+                sidePadding + bars.right,
+                bars.bottom + sidePadding
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
         usbStatus = TextView(this).apply {
             text = "USB DEVICE: CHECKING"
             textSize = 11f
